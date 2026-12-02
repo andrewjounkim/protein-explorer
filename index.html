@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Protein Explorer</title>
+    <meta name="description" content="See any protein in 3D next to its Ramachandran plot, explained for beginners." />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <!-- The 3D stage fills the whole window; everything else floats on top. -->
+    <div id="viewer" class="stage" aria-label="3D view of the protein. Drag to rotate, scroll to zoom.">
+      <div id="loader" class="loader" hidden>
+        <div class="loader-helix" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <p id="loader-text">Downloading…</p>
+      </div>
+    </div>
+
+    <header class="topbar glass">
+      <div class="brand">
+        <h1>Protein Explorer</h1>
+        <p class="tagline">See how proteins twist into shape.</p>
+      </div>
+
+      <form id="load-form" class="load-form" autocomplete="off">
+        <label for="pdb-id" class="visually-hidden">Protein ID</label>
+        <input id="pdb-id" name="id" type="text" maxlength="6" placeholder="e.g. 1UBQ"
+          spellcheck="false" aria-describedby="id-help" />
+        <button id="load-btn" type="submit" class="btn btn-primary">Load</button>
+      </form>
+
+      <div class="examples">
+        <span id="id-help" class="examples-label">Try:</span>
+        <div id="examples" class="chips"></div>
+      </div>
+
+      <button id="tour-btn" type="button" class="btn btn-ghost">New here? Take the tour</button>
+    </header>
+
+    <div id="status" class="toast" role="status" aria-live="polite" hidden>
+      <span id="status-text"></span>
+      <button id="status-close" class="toast-close" type="button" aria-label="Dismiss message">✕</button>
+    </div>
+
+    <!-- Floating panels: data-panel="open" or "closed" sets the starting state. -->
+    <section id="plot" class="fpanel fpanel--left" data-panel="open" aria-labelledby="plot-h">
+      <header class="fpanel-head">
+        <div>
+          <h2 id="plot-h">Ramachandran plot</h2>
+          <p class="fpanel-sub">A map of every amino acid's two twists</p>
+        </div>
+        <div class="fpanel-actions">
+          <button type="button" data-action="collapse" aria-label="Collapse panel">–</button>
+          <button type="button" data-action="close" aria-label="Hide panel">✕</button>
+        </div>
+      </header>
+      <div class="fpanel-body">
+        <canvas id="rama" class="rama"></canvas>
+        <p class="hint">Point anywhere to read the map · click a dot · click a colour below to spotlight it</p>
+        <div id="legend" class="legend" role="group" aria-label="Spotlight a region"></div>
+      </div>
+    </section>
+
+    <aside id="details" class="fpanel fpanel--right" data-panel="open" aria-labelledby="protein-title">
+      <header class="fpanel-head">
+        <div>
+          <h2 id="protein-title">—</h2>
+          <p id="protein-sub" class="fpanel-sub"></p>
+        </div>
+        <div class="fpanel-actions">
+          <button type="button" data-action="collapse" aria-label="Collapse panel">–</button>
+          <button type="button" data-action="close" aria-label="Hide panel">✕</button>
+        </div>
+      </header>
+      <div class="fpanel-body">
+        <p id="summary" class="summary"></p>
+        <div id="summary-bar" class="summary-bar" role="group" aria-label="Shape breakdown; click to spotlight"></div>
+        <p id="experts" class="experts"></p>
+
+        <div class="walker" role="group" aria-label="Walk along the chain">
+          <button id="prev-btn" type="button" class="icon-btn" aria-label="Previous amino acid (←)" title="Previous (←)">‹</button>
+          <button id="play-btn" type="button" class="btn btn-soft" aria-pressed="false">▶ Walk the chain</button>
+          <button id="next-btn" type="button" class="icon-btn" aria-label="Next amino acid (→)" title="Next (→)">›</button>
+        </div>
+
+        <div id="residue-card" class="residue-card" aria-live="polite"></div>
+
+        <p class="credit">Data: <a href="https://www.rcsb.org/" target="_blank" rel="noopener">RCSB Protein Data Bank</a>.
+          Colours come from each amino acid's twist angles, not the scientists' own labels.</p>
+      </div>
+    </aside>
+
+    <section id="twist" class="fpanel fpanel--center" data-panel="closed" aria-labelledby="twist-h">
+      <header class="fpanel-head">
+        <div>
+          <h2 id="twist-h">What's a twist angle?</h2>
+          <p class="fpanel-sub">Spin the orange atom like a doorknob</p>
+        </div>
+        <div class="fpanel-actions">
+          <button type="button" data-action="collapse" aria-label="Collapse panel">–</button>
+          <button type="button" data-action="close" aria-label="Hide panel">✕</button>
+        </div>
+      </header>
+      <div class="fpanel-body twist">
+        <div class="twist-text">
+          <p>Four atoms in a row. Slide to spin the orange atom around the middle bond. That spin is a
+            <b>dihedral angle</b>; φ and ψ are two of them.</p>
+          <label class="twist-control">
+            <span>Slider: <output class="twist-slider-value">0°</output></span>
+            <input type="range" min="-180" max="180" step="1" value="-60" aria-label="Twist the last atom" />
+            <span class="twist-ticks" aria-hidden="true">
+              <span>−180° trans</span><span>0° cis</span><span>180° trans</span>
+            </span>
+          </label>
+          <p class="twist-measured">Measured by our <code>dihedral()</code> code:
+            <strong class="twist-value">—</strong></p>
+          <p class="twist-badge"></p>
+        </div>
+        <div class="twist-stage"></div>
+      </div>
+    </section>
+
+    <!-- The dock: show/hide panels and change how the protein is drawn. -->
+    <nav class="dock glass" aria-label="View controls">
+      <div class="dock-group">
+        <button type="button" class="dock-btn" data-toggle="plot" title="Plot (P)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16" /><circle cx="9" cy="14" r="1.6" /><circle cx="12" cy="9" r="1.6" /><circle cx="16" cy="12" r="1.6" /><circle cx="17" cy="7" r="1.6" /></svg>
+          <span>Plot</span>
+        </button>
+        <button type="button" class="dock-btn" data-toggle="details" title="Details (D)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M8 9h8M8 13h8M8 17h5" /></svg>
+          <span>Details</span>
+        </button>
+        <button type="button" class="dock-btn" data-toggle="twist" title="Twist playground (T)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-3-6.2" /><path d="M20 4v5h-5" /></svg>
+          <span>Twist</span>
+        </button>
+      </div>
+      <span class="dock-sep" aria-hidden="true"></span>
+      <div class="dock-group segmented" role="radiogroup" aria-label="How to draw the protein">
+        <button type="button" class="seg" data-mode="cartoon" role="radio" aria-checked="true" title="Ribbon (M)">Ribbon</button>
+        <button type="button" class="seg" data-mode="beads" role="radio" aria-checked="false" title="Beads (M)">Beads</button>
+      </div>
+      <div class="dock-group segmented" role="radiogroup" aria-label="Colour by">
+        <button type="button" class="seg" data-color="shape" role="radio" aria-checked="true" title="Colour by shape (C)">Shape</button>
+        <button type="button" class="seg" data-color="chain" role="radio" aria-checked="false" title="Colour by chain (C)">Chain</button>
+        <button type="button" class="seg" data-color="rainbow" role="radio" aria-checked="false" title="Rainbow from start (blue) to end (red) (C)">Rainbow</button>
+      </div>
+      <span class="dock-sep" aria-hidden="true"></span>
+      <div class="dock-group">
+        <button id="spin-btn" type="button" class="dock-btn icon-only" aria-pressed="true" title="Spin (Space)" aria-label="Spin">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3" /><path d="M18 3v4h-4M6 21v-4h4" /></svg>
+        </button>
+        <button id="reset-btn" type="button" class="dock-btn icon-only" title="Reset view (R)" aria-label="Reset view">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M12 3v3M12 18v3M3 12h3M18 12h3" /></svg>
+        </button>
+        <button id="keys-btn" type="button" class="dock-btn icon-only" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2" /><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10" /></svg>
+        </button>
+      </div>
+    </nav>
+
+    <div id="keys" class="keys-pop glass" hidden>
+      <h3>Keyboard shortcuts</h3>
+      <dl>
+        <dt>← →</dt><dd>previous / next amino acid</dd>
+        <dt>Enter</dt><dd>zoom in on the selected one</dd>
+        <dt>Space</dt><dd>start / stop spinning</dd>
+        <dt>R</dt><dd>reset the view</dd>
+        <dt>M</dt><dd>ribbon ↔ beads</dd>
+        <dt>C</dt><dd>change colours</dd>
+        <dt>P D T</dt><dd>plot / details / twist panels</dd>
+        <dt>Esc</dt><dd>clear selection</dd>
+      </dl>
+      <p class="muted small">Tip: double-click the protein to zoom into one amino acid.</p>
+    </div>
+
+    <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+
+    <div id="tour" class="tour glass" role="dialog" aria-labelledby="tour-title" hidden>
+      <button id="tour-close" class="tour-close" type="button" aria-label="Close tour">✕</button>
+      <div class="tour-progress" aria-hidden="true"><span id="tour-bar"></span></div>
+      <h3 id="tour-title"></h3>
+      <div id="tour-body" class="tour-body"></div>
+      <div class="tour-foot">
+        <span id="tour-count" class="muted"></span>
+        <div>
+          <button id="tour-back" type="button" class="btn btn-ghost">Back</button>
+          <button id="tour-next" type="button" class="btn btn-primary">Next</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
