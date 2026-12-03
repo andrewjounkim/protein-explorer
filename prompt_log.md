@@ -45,10 +45,10 @@ Decisions that were mine, even where the AI typed the code:
 
 ## Process
 
-Rough timeline (Eastern time):
+Rough order of the work:
 
-1. **Tue Dec 1, 6:48 PM: spec and rules.** Gave Claude Code my SPEC.md and the CLAUDE.md rules. I asked it to point out ambiguities and propose a build order *before* writing any code. Then I told it to pick the defaults that make the best demo (#2).
-2. **7:14–7:15 PM: the build plan, step by step** (#3–#15). I sent the pre-written step prompts:
+1. **Spec and rules.** Gave Claude Code my SPEC.md and the CLAUDE.md rules. I asked it to point out ambiguities and propose a build order *before* writing any code. Then I told it to pick the defaults that make the best demo (#2).
+2. **The build plan, step by step** (#3–#15). I sent the pre-written step prompts:
    - project scaffold
    - PDB parser
    - geometry tests first, then the geometry code
@@ -62,27 +62,27 @@ Rough timeline (Eastern time):
    - two stretch features: the twist playground and the comparison with the experts
 
    After each step it ran the tests and told me what to check by hand.
-3. **7:46–7:48 PM: first run and redesign** (#16–#17). Ran it locally. The UI felt bland, so I asked for a protein-centred layout:
+3. **First run and redesign** (#16–#17). Ran it locally. The UI felt bland, so I asked for a protein-centred layout:
    - floating panels I can hide
    - a ribbon cartoon instead of balls
    - camera fly-to and a grow-in animation
    - walking the chain
-4. **Wed Dec 2, 2:35 PM: is it good enough?** (#18–#19). Asked what was missing. Then I fixed the review's top bugs:
+4. **Is it good enough?** (#18–#19). Asked what was missing. Then I fixed the review's top bugs:
    - Tightened the sheet box after measuring 15 sizes against the scientists' labels on 5 proteins. Hemoglobin went from 8% to 3% sheet, with no fake arrows.
    - Kept selenomethionine, so GFP has 12 → 4 missing angles.
    - Added a "real, but too big" message for giant structures.
    - Found a bug that had hidden the experts comparison entirely.
-5. **2:45–3:13 PM: hand-in setup** (#20–#22). Pasted the assignment requirements:
+5. **Hand-in setup** (#20–#22). Pasted the assignment requirements:
    - committed the work in logical commits
    - created the public repo and turned on Pages
    - added the project card to my portfolio
    - generated this log
-6. **6:44–7:26 PM: video and exam prep** (#23–#30):
+6. **Video and exam prep** (#23–#30):
    - Planned the video and the script.
    - Added an animated welcome page.
    - Got a line-by-line explanation of `geometry.js` to practise for the oral exam.
    - Folded those details into the script, pushed, and recorded the video.
-7. **7:53 PM onward: final checks** (#31–#32). Checked the repo against the requirements. Wrote my own code change, the README, and the reflection.
+7. **Final checks** (#31–#32). Checked the repo against the requirements. Wrote my own code change, the README, and the reflection.
 
 ## Where the AI was wrong or needed correcting
 
@@ -96,9 +96,9 @@ Specific moments, with more detail in REVIEW.md:
 
 ## Prompts (verbatim, in order)
 
-Every prompt I sent in the Claude Code session, copied exactly from the session transcript. Times are Eastern. "(pasted)" means I pasted a prompt I had written in advance. The assignment page I pasted in #20 is shortened to a note.
+Every prompt I sent in the Claude Code session, copied exactly from the session transcript. "(pasted)" means I pasted a prompt I had written in advance. The assignment page I pasted in #20 is shortened to a note.
 
-### 1. Tue Dec 1, 6:48 PM (pasted)
+### Prompt 1 (pasted)
 
 ````text
 I'm building a project for my CMU class "Effective Coding with AI." I'm going to give you the spec, and then we'll build it in small steps. Don't write any app code yet.
@@ -178,13 +178,13 @@ Side chains, ligands, mmCIF-only giant structures, mobile-first layout (it shoul
 3. Then read SPEC.md back and tell me (a) anything ambiguous or risky in it and (b) your proposed build order. Don't start building.
 ````
 
-### 2. Tue Dec 1, 7:09 PM
+### Prompt 2
 
 ```text
 do as is best to make results for a good demo
 ```
 
-### 3. Tue Dec 1, 7:14 PM (pasted)
+### Prompt 3 (pasted)
 
 ```text
 Set up the project skeleton:
@@ -197,7 +197,7 @@ Set up the project skeleton:
 Make sure `npm run dev` and `npm run build` both work.
 ```
 
-### 4. Tue Dec 1, 7:14 PM (pasted)
+### Prompt 4 (pasted)
 
 ```text
 Implement src/pdb.js and tests/pdb.test.js.
@@ -223,7 +223,7 @@ fetchPdb(id, fetchFn = fetch): download https://files.rcsb.org/download/{ID}.pdb
 Tests: use a few REAL lines from 1UBQ (e.g. "ATOM      1  N   MET A   1      27.340  24.430   2.614  1.00  9.67           N") plus hand-made edge cases: an O atom that should be skipped, an altLoc A/B pair, a HETATM water, and an ENDMDL followed by another ATOM. Also test the invalid ID, the 404 and the network failure using fake fetch functions.
 ```
 
-### 5. Tue Dec 1, 7:14 PM (pasted)
+### Prompt 5 (pasted)
 
 ```text
 Write the tests for src/geometry.js BEFORE implementing it.
@@ -247,7 +247,7 @@ computePhiPsi():
 Leave geometry.js as stubs that return NaN / null so the tests run and fail. Show me the failing tests.
 ```
 
-### 6. Tue Dec 1, 7:15 PM (pasted)
+### Prompt 6 (pasted)
 
 ```text
 Implement dihedral() and computePhiPsi() in src/geometry.js using the math in SPEC.md, so that all tests pass.
@@ -257,7 +257,7 @@ Implement dihedral() and computePhiPsi() in src/geometry.js using the math in SP
 Then explain the atan2 formula to me as if I were a high schooler, and tell me what would go wrong if we used acos instead.
 ```
 
-### 7. Tue Dec 1, 7:15 PM (pasted)
+### Prompt 7 (pasted)
 
 ```text
 Implement src/regions.js, src/aminoAcids.js and tests/regions.test.js.
@@ -276,7 +276,7 @@ aminoAcids.js: map the 20 standard 3-letter codes (+ MSE) to { name, note }, whe
 Tests: textbook angles (−57,−47 helix; −120,130 sheet; −140,−170 sheet via wraparound; 60,45 leftHelix; 90,−90 other), null/NaN handling, summarize counts.
 ```
 
-### 8. Tue Dec 1, 7:15 PM (pasted)
+### Prompt 8 (pasted)
 
 ```text
 Implement src/viewer3d.js: createViewer(container, { onHover, onSelect }) returning { load(residues, colors), setColors(colors), select(index), setHover(index), setAutoRotate(on) }.
@@ -289,7 +289,7 @@ Implement src/viewer3d.js: createViewer(container, { onHover, onSelect }) return
 - ResizeObserver on the container; cap pixelRatio at 2.
 ```
 
-### 9. Tue Dec 1, 7:15 PM (pasted)
+### Prompt 9 (pasted)
 
 ```text
 Implement src/ramachandran.js: createRamaPlot(canvas, { onHover, onSelect }) returning { setData(angles), select(i), setHover(i), redraw }.
@@ -302,7 +302,7 @@ Implement src/ramachandran.js: createRamaPlot(canvas, { onHover, onSelect }) ret
 - Skip residues with null angles.
 ```
 
-### 10. Tue Dec 1, 7:15 PM (pasted)
+### Prompt 10 (pasted)
 
 ```text
 Implement src/main.js and fill out index.html.
@@ -318,7 +318,7 @@ Behavior:
 - Summary: "N amino acids in K chains. About X% helix and Y% sheet." Title-case the PDB title.
 ```
 
-### 11. Tue Dec 1, 7:15 PM (pasted)
+### Prompt 11 (pasted)
 
 ```text
 1. src/explain.js exports TOUR, 5 steps of { title, focus (element id or null), body (HTML) }, written for a high schooler with zero biology:
@@ -332,7 +332,7 @@ Behavior:
 2. src/style.css design direction: calm and editorial, not a generic dashboard. Warm off-white background (#f6f4ef), white panels with 14px radius and soft borders, a deep teal accent (#1d6f5f), system-ui font, pill-shaped chips and region tags (tags use color-mix for a tinted background). Full dark mode with prefers-color-scheme. Responsive: 3 columns → 2 under 1100px (details spans full width) → 1 under 720px. Visible focus outlines for keyboard users. Yellow warning and red error status bars that also work in dark mode.
 ```
 
-### 12. Tue Dec 1, 7:15 PM (pasted)
+### Prompt 12 (pasted)
 
 ```text
 Add two GitHub Actions workflows:
@@ -341,7 +341,7 @@ Add two GitHub Actions workflows:
 Then tell me the exact GitHub settings I need to change (Settings → Pages → Source: GitHub Actions).
 ```
 
-### 13. Tue Dec 1, 7:15 PM (pasted)
+### Prompt 13 (pasted)
 
 ```text
 Act as a strict reviewer who didn't write this code. Check the whole project against SPEC.md and write REVIEW.md with:
@@ -352,43 +352,43 @@ Act as a strict reviewer who didn't write this code. Check the whole project aga
 Don't fix anything yet. I'll decide what to fix.
 ```
 
-### 14. Tue Dec 1, 7:15 PM
+### Prompt 14
 
 ```text
 Add a "What's a twist angle?" section to the tour (or a small panel): a tiny Three.js scene with 4 atoms in a chain and a slider from −180° to 180° that rotates the last atom around the middle bond. Show the live angle computed by MY dihedral() function, not by the slider value, so it proves the math works. Label cis (0°) and trans (180°).
 ```
 
-### 15. Tue Dec 1, 7:15 PM
+### Prompt 15
 
 ```text
 Parse the HELIX and SHEET records from the PDB file and compare them to our φ/ψ classification. Show "Our classification agrees with the scientists' labels for X% of residues" in the summary, and add a test with a small fake file.
 ```
 
-### 16. Tue Dec 1, 7:46 PM
+### Prompt 16
 
 ```text
 help me run it
 ```
 
-### 17. Tue Dec 1, 7:48 PM
+### Prompt 17
 
 ```text
 add more interactive effects in the ui it is too bland right now maybe make the protein the center item and the rest different panels that you can hide and make the movement and shape of protein a lot more detailed and sophisticated
 ```
 
-### 18. Wed Dec 2, 2:35 PM
+### Prompt 18
 
 ```text
 is this good enough to submit what else should i be working on
 ```
 
-### 19. Wed Dec 2, 2:40 PM
+### Prompt 19
 
 ```text
 fix all of these and for the ones i need to do on my own i will refer to your writing and rewrite to better describe the project
 ```
 
-### 20. Wed Dec 2, 2:45 PM (pasted)
+### Prompt 20 (pasted)
 
 ```text
 can we commit everything first and then ill rewrite everything else and this is the requirements
@@ -396,73 +396,73 @@ can we commit everything first and then ill rewrite everything else and this is 
 [pasted the full Project 3 requirements page from the course website]
 ```
 
-### 21. Wed Dec 2, 3:11 PM
+### Prompt 21
 
 ```text
 do this dd the link to the Projects section of your portfolio. I can do this and push it, as I've done before
 ```
 
-### 22. Wed Dec 2, 3:11 PM
+### Prompt 22
 
 ```text
 yep do this too Should I extract the prompt log and create and push the GitHub repo now? Both are quick, and pushing early protects you if something breaks before the deadline.
 ```
 
-### 23. Wed Dec 2, 6:44 PM
+### Prompt 23
 
 ```text
 what features should i show in the video
 ```
 
-### 24. Wed Dec 2, 6:47 PM
+### Prompt 24
 
 ```text
 make a script for me
 ```
 
-### 25. Wed Dec 2, 6:50 PM
+### Prompt 25
 
 ```text
 can i make it a website link and get it using the github webpage or is tere smth else i need
 ```
 
-### 26. Wed Dec 2, 6:50 PM
+### Prompt 26
 
 ```text
 can we actually make a cool homepage like an animated intro page
 ```
 
-### 27. Wed Dec 2, 6:59 PM
+### Prompt 27
 
 ```text
 is this version in the github page? also can u do a short explanation of how to explain my code
 ```
 
-### 28. Wed Dec 2, 7:24 PM
+### Prompt 28
 
 ```text
 i was talking about the geometry one
 ```
 
-### 29. Wed Dec 2, 7:25 PM
+### Prompt 29
 
 ```text
 add some of these details into the video script im gna record now
 ```
 
-### 30. Wed Dec 2, 7:26 PM
+### Prompt 30
 
 ```text
 push it
 ```
 
-### 31. Wed Dec 2, 7:53 PM
+### Prompt 31
 
 ```text
 did the video, is it good to submit
 ```
 
-### 32. Wed Dec 2, 7:56 PM
+### Prompt 32
 
 ```text
 i will do the my own code myself for the rest do it like an example and commit it so i can change and change all the your-username stuff as it makes sense and change the missing parts of promptlog to the best of ur nature
