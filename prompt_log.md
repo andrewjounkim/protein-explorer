@@ -10,7 +10,7 @@ Live: https://andrewjounkim.github.io/protein-explorer/ · Code: https://github.
 | Tool | Model | What I used it for |
 |---|---|---|
 | Claude Code (VS Code extension, agentic mode) | Claude Opus 5.5 | Building the app one step at a time from my SPEC.md. It wrote the modules and tests, ran `npm test` / `npm run build` after every step, checked the UI in headless Chrome with screenshots, did a strict review against the spec (REVIEW.md), set up GitHub Actions and Pages, and helped me prepare the demo video script and the oral-exam explanation. |
-| [fill in: the tool I used to plan SPEC.md and write the step prompts] | [model] | Planning: choosing the idea, writing SPEC.md, and splitting the build into the small, pre-written step prompts (#3–#13 below). |
+| Claude (chat) | Claude Opus 5.5 | Planning, with me leading: I wrote SPEC.md with a little help (the architecture, the dihedral formula, the MVP list), then split the build into the small, pre-written step prompts (#3–#13 below). |
 | VS Code | n/a | Reading and reviewing every change, and editing code myself. |
 | Headless Chrome (Playwright) driven by Claude Code | n/a | Checking clicks, hover, the tour, dark mode and phone layout without me clicking through by hand every time. |
 | GitHub Actions + GitHub Pages | n/a | Tests on every push (`ci.yml`) and automatic deploy (`deploy.yml`). |
@@ -24,7 +24,17 @@ Live: https://andrewjounkim.github.io/protein-explorer/ · Code: https://github.
 
 ## What I wrote or substantially modified myself
 
-[fill in: the code you wrote or reworked yourself, which file and function, what it does, and why you did it that way. Mention the commit.]
+**`dihedral()` in `src/geometry.js`, the core math of the whole app.** Every φ and ψ angle, every dot on the plot, every colour in 3D, and the twist playground all come from this one function, so it's the part I most needed to understand rather than just accept.
+
+I rewrote it myself:
+1. Turn the four atoms into three bond arrows (b1, b2, b3).
+2. Use two cross products to get the normals of the two planes: n1 = b1×b2 and n2 = b2×b3.
+3. Take a cosine part, n1·n2, and a sine part, |b2|·(b1·n2).
+4. Use `atan2` to combine them into a signed angle from −180° to 180°.
+
+I kept `atan2` instead of `acos` because `acos` only returns 0–180°. It can't tell a left-handed twist from a right-handed one, and it's inaccurate near 0° and 180°. Multiplying by |b2| puts the sine part on the same scale as the cosine part. I also kept the safety check that returns `null` when three atoms lie in a straight line, because then there's no plane to measure.
+
+My version passes the same tests the original did: cis = 0°, trans = 180°, the ±90° sign cases, and recovering the exact angles of an ideal helix and strand built from known angles. That's how I know the rewrite is correct and not just different. (Commit: "Rewrite dihedral() by hand".)
 
 Decisions that were mine, even where the AI typed the code:
 - **The idea and the spec.** I chose the project and wrote SPEC.md: the architecture, the dihedral formula, the φ/ψ definitions, the 2.0 Å bond rule, the MVP list, and the stretch goals.

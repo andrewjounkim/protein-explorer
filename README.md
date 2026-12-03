@@ -64,7 +64,7 @@ I used **Claude Code** (Claude Opus 5.5) in VS Code as an agent:
 - Then I fed it the build one small step at a time, with the tests run after each step.
 - I asked for a strict review against my spec (REVIEW.md) and decided myself which problems to fix.
 
-Claude Code wrote most of the code; see the commit messages (`Co-Authored-By: Claude`). The part I wrote or reworked myself is [fill in: file and function]. My full prompts, which tool did what, and my process are in [prompt_log.md](prompt_log.md). My reflection is in [REFLECTION.md](REFLECTION.md).
+Claude Code wrote most of the code; see the commit messages (`Co-Authored-By: Claude`). The part I wrote myself is the core math: the dihedral (twist angle) function `dihedral()` in [src/geometry.js](src/geometry.js). I rewrote it by hand after working through how two cross products and `atan2` turn four atoms into one signed angle, and the existing tests confirm my version measures the known helix and strand angles correctly. My full prompts, which tool did what, and my process are in [prompt_log.md](prompt_log.md). My reflection is in [REFLECTION.md](REFLECTION.md).
 
 ---
 
