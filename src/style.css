@@ -554,3 +554,180 @@ code { font-size: 0.92em; background: var(--grid); padding: 1px 5px; border-radi
   .seg { padding: 6px 9px; }
   .tour, .tour[data-pos="top"] { top: auto; bottom: 128px; }
 }
+
+/* =====================================================================
+   Welcome screen (intro.js)
+   It floats over the live 3D stage. While it's open (body.intro-open) the
+   protein slides to the right, and the app's own controls are tucked away.
+   ===================================================================== */
+.brand { color: inherit; text-decoration: none; border-radius: 10px; }
+.brand:hover h1 { color: var(--accent); }
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 24px;
+  padding: clamp(24px, 5vw, 72px);
+  overflow-y: auto;
+  /* Solid behind the text on the left, see-through on the right where the protein is. */
+  background: linear-gradient(90deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 88%, transparent) 36%, transparent 66%);
+  pointer-events: none; /* drags on the empty right side reach the protein behind */
+  opacity: 0;
+  transition: opacity 0.7s var(--ease);
+}
+.intro[hidden] { display: none; }
+body.intro-open .intro { opacity: 1; }
+.intro-inner, .intro-steps { pointer-events: auto; }
+.intro-inner {
+  align-self: center;
+  max-width: 640px;
+  transition: translate 0.7s var(--ease), opacity 0.5s var(--ease);
+}
+body:not(.intro-open) .intro-inner { translate: -60px 0; opacity: 0; }
+
+.intro-eyebrow {
+  margin: 0 0 10px;
+  font-size: 0.8rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--accent);
+  animation: intro-up 0.7s var(--ease) 0.05s both;
+}
+.intro-title {
+  font-size: clamp(2.6rem, 6vw, 4.9rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+}
+.intro-word { display: inline-block; white-space: nowrap; }
+.intro-word span {
+  display: inline-block;
+  animation: intro-letter 0.9s var(--ease) both;
+  animation-delay: calc(0.15s + var(--i) * 45ms);
+}
+/* "Explorer" in the accent colour. */
+.intro-word + .intro-word { color: var(--accent); }
+
+/* The bead chain: the line draws itself, then each amino acid pops on and bobs. */
+.intro-chain { display: block; width: min(440px, 100%); height: auto; margin: 14px 0 6px; overflow: visible; }
+.intro-chain path {
+  fill: none; stroke: var(--muted); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0.55;
+  animation: intro-draw 1.4s var(--ease) 0.55s forwards;
+}
+.intro-chain circle {
+  transform-box: fill-box; transform-origin: center;
+  stroke: var(--bg); stroke-width: 2;
+  animation:
+    intro-pop 0.5s var(--ease) both calc(0.7s + var(--i) * 55ms),
+    intro-bob 2.6s ease-in-out infinite calc(2s - var(--i) * 0.13s);
+}
+
+.intro-lead {
+  max-width: 34em; margin: 10px 0 22px;
+  font-size: clamp(1rem, 1.5vw, 1.15rem); color: var(--muted);
+  animation: intro-up 0.7s var(--ease) 0.9s both;
+}
+.intro-lead b { color: var(--ink); }
+.intro-actions { display: flex; flex-wrap: wrap; gap: 10px; animation: intro-up 0.7s var(--ease) 1.05s both; }
+.intro-cta { padding: 12px 22px; font-size: 1.02rem; border-radius: 12px; }
+.intro-cta span { display: inline-block; transition: translate 0.25s var(--ease); }
+.intro-cta:hover span { translate: 4px 0; }
+.btn-primary.intro-cta { animation: intro-glow 2.8s ease-in-out 2.2s infinite; }
+
+.intro-label {
+  margin: 24px 0 10px;
+  font-size: 0.78rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+  animation: intro-up 0.7s var(--ease) 1.2s both;
+}
+.intro-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.intro-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  padding: 12px 12px 13px;
+  text-align: left; font: inherit; color: var(--ink);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
+  border: 1px solid var(--border); border-radius: 14px;
+  cursor: pointer;
+  transition: translate 0.25s var(--ease), border-color 0.2s, box-shadow 0.25s;
+  animation: intro-up 0.6s var(--ease) both calc(1.3s + var(--i) * 80ms);
+}
+.intro-card:hover { translate: 0 -4px; border-color: var(--accent); box-shadow: var(--shadow); }
+.intro-card b { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--accent); font-size: 0.85rem; }
+.intro-card-name { font-weight: 700; }
+.intro-card-about { font-size: 0.78rem; color: var(--muted); line-height: 1.3; }
+
+.intro-form { margin-top: 16px; animation: intro-up 0.7s var(--ease) 1.7s both; }
+.intro-form label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+.intro-form-row { display: flex; gap: 6px; }
+.intro-form input {
+  width: 9em; padding: 8px 12px;
+  font: inherit; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase;
+  color: var(--ink); background: var(--panel);
+  border: 1px solid var(--border); border-radius: 10px;
+}
+.intro-form input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+
+.intro-steps {
+  display: flex; flex-wrap: wrap; gap: 12px 36px;
+  margin: 0; padding: 18px 0 0; list-style: none;
+  border-top: 1px solid var(--border);
+  max-width: 760px;
+  transition: opacity 0.4s;
+}
+body:not(.intro-open) .intro-steps { opacity: 0; }
+.intro-steps li { display: flex; flex-direction: column; font-size: 0.85rem; color: var(--muted); max-width: 210px; animation: intro-up 0.6s var(--ease) both; }
+.intro-steps li:nth-child(1) { animation-delay: 1.9s; }
+.intro-steps li:nth-child(2) { animation-delay: 2s; }
+.intro-steps li:nth-child(3) { animation-delay: 2.1s; }
+.intro-steps b { color: var(--ink); font-size: 0.9rem; }
+
+/* While the intro is open: protein to the right, app controls tucked away. */
+.stage canvas { transition: translate 1.2s var(--ease), scale 1.2s var(--ease); }
+body.intro-open .stage canvas { translate: 17vw 0; scale: 1.06; }
+.topbar, .dock { transition: opacity 0.6s var(--ease), translate 0.6s var(--ease); }
+body.intro-open .topbar { opacity: 0; translate: 0 -30px; pointer-events: none; }
+body.intro-open .dock { opacity: 0; translate: 0 30px; pointer-events: none; }
+body.intro-open .fpanel.is-open { opacity: 0; translate: 0 20px; visibility: hidden; pointer-events: none; }
+body.intro-open .toast,
+body.intro-open .loader,
+body.intro-open .sel-label { display: none; }
+/* Leaving the intro: everything arrives one after another, not all at once. */
+body.intro-exit .topbar { transition-delay: 0.25s; }
+body.intro-exit .fpanel--left { transition-delay: 0.45s; }
+body.intro-exit .fpanel--right { transition-delay: 0.55s; }
+body.intro-exit .dock { transition-delay: 0.65s; }
+
+@keyframes intro-letter {
+  from { opacity: 0; transform: translateY(0.55em) rotate(6deg); filter: blur(10px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes intro-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes intro-draw { to { stroke-dashoffset: 0; } }
+@keyframes intro-pop { from { scale: 0; } 70% { scale: 1.3; } to { scale: 1; } }
+@keyframes intro-bob { 0%, 100% { translate: 0 -3px; } 50% { translate: 0 3px; } }
+@keyframes intro-glow {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+  50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 0%, transparent); }
+}
+
+@media (max-width: 1100px) {
+  .intro-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 420px; }
+}
+/* Phones: the protein sits behind the text, softly dimmed. */
+@media (max-width: 720px) {
+  .intro {
+    padding: 28px 20px 24px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 92%, transparent) 0%, color-mix(in srgb, var(--bg) 72%, transparent) 100%);
+    pointer-events: auto;
+  }
+  body.intro-open .stage canvas { translate: 0 18vh; scale: 1; }
+  .intro-steps { display: none; }
+  .intro-cta { flex: 1 1 auto; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Skip the staggered entrance: everything is simply there. */
+  .intro *, .intro { animation-delay: 0s !important; }
+  body.intro-open .stage canvas { scale: 1; }
+}

@@ -14,6 +14,7 @@ import { createRamaPlot } from './ramachandran.js';
 import { createTwistDemo } from './twistDemo.js';
 import { createPanels } from './panels.js';
 import { TOUR } from './explain.js';
+import { createIntro } from './intro.js';
 
 const EXAMPLES = [
   { id: '1UBQ', name: 'Ubiquitin', about: 'small, a bit of everything' },
@@ -64,7 +65,12 @@ let loadToken = 0; // bumps on each load so a slow old download can't overwrite 
 let currentId = null;
 
 // ---------- The views ----------
-const viewer = createViewer(el.stage, { onHover: hover, onSelect: (i, o) => select(i, { zoom: o?.zoom }) });
+// While the welcome screen is open, the protein behind it is just scenery:
+// you can spin it, but hovering or clicking doesn't pick an amino acid.
+const viewer = createViewer(el.stage, {
+  onHover: (i, e) => !intro.isOpen() && hover(i, e),
+  onSelect: (i, o) => !intro.isOpen() && select(i, { zoom: o?.zoom }),
+});
 const plot = createRamaPlot($('rama'), { onHover: hover, onSelect: (i) => select(i) });
 const panels = createPanels();
 createTwistDemo($('twist'));
@@ -337,7 +343,9 @@ function renderSummary() {
 }
 
 // ---------- Loading ----------
-async function load(rawId) {
+// `quiet` is for the protein behind the welcome screen: load it without
+// changing the URL or popping up a "Loaded!" message.
+async function load(rawId, { quiet = false } = {}) {
   const token = ++loadToken;
   const shown = String(rawId ?? '').trim().toUpperCase();
   currentId = shown;
@@ -366,9 +374,8 @@ async function load(rawId) {
     renderSummary();
     renderCard();
 
-    if (location.hash !== `#${protein.id}`) location.hash = protein.id; // shareable link
-    document.title = `${protein.id} · Protein Explorer`;
-
+    if (quiet) return;
+    announceLoaded();
     if (angles.every((a) => a.phi === null && a.psi === null)) {
       setStatus(
         `Loaded ${protein.id}, but we couldn't measure any twists. This file may only list the central atom of each amino acid, so there's nothing to put on the plot.`,
@@ -390,6 +397,12 @@ async function load(rawId) {
   }
 }
 
+// Put the protein's ID in the URL (a shareable link) and the tab title.
+function announceLoaded() {
+  if (location.hash !== `#${protein.id}`) location.hash = protein.id;
+  document.title = `${protein.id} · Protein Explorer`;
+}
+
 el.form.addEventListener('submit', (e) => {
   e.preventDefault();
   load(el.input.value);
@@ -407,7 +420,13 @@ for (const ex of EXAMPLES) {
 
 window.addEventListener('hashchange', () => {
   const id = location.hash.slice(1).toUpperCase();
-  if (id && id !== currentId) load(id);
+  if (!id) {
+    // Back button to the bare address: show the welcome screen again.
+    if (!intro.isOpen()) showIntro();
+    return;
+  }
+  if (intro.isOpen()) intro.hide();
+  if (id !== currentId) load(id);
 });
 
 // ---------- Dock controls ----------
@@ -487,6 +506,10 @@ tour.next.addEventListener('click', () => (tour.step === TOUR.length - 1 ? close
 document.addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.target.closest('input, textarea, select, [contenteditable]')) return; // typing an ID
+  if (intro.isOpen()) {
+    if (e.key === 'Escape') enterApp(null); // Esc skips the welcome screen
+    return;
+  }
   const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   const actions = {
     Escape: () => {
@@ -517,6 +540,47 @@ document.addEventListener('keydown', (e) => {
   action();
 });
 
+// ---------- Welcome screen ----------
+const BACKDROP_ID = '1EMA'; // GFP: a striking barrel shape to spin behind the welcome text
+const intro = createIntro({ examples: EXAMPLES, onEnter: enterApp });
+
+function showIntro() {
+  stopWalk();
+  closeTour();
+  select(null);
+  setFocusRegion(null);
+  history.replaceState(null, '', location.pathname + location.search); // drop the #ID
+  document.title = 'Protein Explorer';
+  setColorMode('rainbow');
+  setSpin(true);
+  viewer.resetView();
+  intro.show();
+  if (!protein) load(BACKDROP_ID, { quiet: true });
+}
+
+/**
+ * Leave the welcome screen. id = a protein to load, or null to keep exploring
+ * the one already spinning in the background: it simply becomes the app.
+ */
+function enterApp(id, { tour: startTour = false } = {}) {
+  intro.hide();
+  setColorMode('shape'); // rainbow fades into the "shape" colours
+  const wanted = id ? String(id).trim().toUpperCase() : null;
+  if (wanted && wanted !== protein?.id) load(wanted);
+  else if (protein) {
+    announceLoaded();
+    setStatus(`Exploring ${protein.id}. Click anything, or press ▶ to walk the chain.`);
+  } else load(currentId || '1UBQ'); // backdrop still downloading (or failed): load it properly
+  if (startTour) setTimeout(() => showTourStep(0), 900);
+}
+
+$('home-link').addEventListener('click', (e) => {
+  e.preventDefault();
+  showIntro();
+});
+
 // ---------- Start ----------
 renderCard();
-load(location.hash.slice(1) || '1UBQ');
+// A shared link (#4HHB) goes straight to that protein; otherwise say hello first.
+if (location.hash.length > 1) load(location.hash.slice(1));
+else showIntro();

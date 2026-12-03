@@ -16,11 +16,48 @@
       </div>
     </div>
 
+    <!-- Welcome screen. It floats over the live 3D viewer, so the protein
+         spinning behind it is the real app, not a picture. -->
+    <section id="intro" class="intro" aria-labelledby="intro-title" hidden>
+      <div class="intro-inner">
+        <p class="intro-eyebrow">A 3D field guide to protein shapes</p>
+        <h1 id="intro-title" class="intro-title">Protein Explorer</h1>
+        <div class="intro-chain-slot"></div>
+        <p class="intro-lead">
+          Every protein in your body is one long chain of <b>amino acids</b> that folds itself into an exact shape,
+          and that shape is what lets it do its job. Pick a protein and see how its chain twists:
+          in 3D, and on a map of its angles.
+        </p>
+        <div class="intro-actions">
+          <button type="button" class="btn btn-primary intro-cta" data-intro="start">
+            Start exploring <span aria-hidden="true">→</span>
+          </button>
+          <button type="button" class="btn btn-ghost intro-cta" data-intro="tour">Take the 1-minute tour</button>
+        </div>
+
+        <p class="intro-label">Or pick a protein</p>
+        <div class="intro-cards"></div>
+        <form class="intro-form" autocomplete="off">
+          <label for="intro-id">…or type any of the 200,000+ IDs in the Protein Data Bank</label>
+          <div class="intro-form-row">
+            <input id="intro-id" name="id" type="text" maxlength="6" placeholder="e.g. 2K39" spellcheck="false" />
+            <button type="submit" class="btn btn-soft">Go</button>
+          </div>
+        </form>
+      </div>
+
+      <ol class="intro-steps" aria-label="How it works">
+        <li><b>1 · Download</b><span>the protein's atoms, live from the Protein Data Bank</span></li>
+        <li><b>2 · Measure</b><span>two twist angles at every amino acid</span></li>
+        <li><b>3 · Explore</b><span>the shape in 3D and on a map, linked together</span></li>
+      </ol>
+    </section>
+
     <header class="topbar glass">
-      <div class="brand">
+      <a class="brand" id="home-link" href="./" title="Back to the welcome screen">
         <h1>Protein Explorer</h1>
         <p class="tagline">See how proteins twist into shape.</p>
-      </div>
+      </a>
 
       <form id="load-form" class="load-form" autocomplete="off">
         <label for="pdb-id" class="visually-hidden">Protein ID</label>

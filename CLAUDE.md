@@ -56,6 +56,7 @@ UI redesign (2026-12-01)
 - `src/cartoon.js` builds the ribbon (helix ribbons, sheet arrows, loop tubes) from CA positions + our classification; shapes need runs of ≥4 helix / ≥3 sheet. Tested in `tests/cartoon.test.js`.
 - Viewer has two representations (Ribbon / Beads), three colour schemes (shape / chain / rainbow), region spotlight, camera fly-to, grow-in intro, selection marker + label.
 - Keyboard: ← → step, Enter zoom, Space spin, R reset, M ribbon/beads, C colours, P/D/T panels, Esc clear.
+- Welcome screen (`src/intro.js`, added 2026-12-02): shown on a bare URL, over the live viewer spinning 1EMA in rainbow (loaded with `load(id, { quiet: true })`, so no hash/toast). Start keeps that protein and fades to shape colours; a card or typed ID loads that one. `#ID` links skip it; the logo and the back button to a bare URL return to it. While it's open, viewer hover/click and keyboard shortcuts are ignored (Esc enters).
 
 ## Security
 - Never add API keys or secrets. (The RCSB API needs none.)
