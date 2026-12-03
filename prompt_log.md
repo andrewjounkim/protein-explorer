@@ -421,50 +421,6 @@ make a script for me
 ```
 
 ### Prompt 25
-
 ```text
 can i make it a website link and get it using the github webpage or is tere smth else i need
 ```
-
-### Prompt 26
-
-```text
-can we actually make a cool homepage like an animated intro page
-```
-
-### Prompt 27
-
-```text
-is this version in the github page? also can u do a short explanation of how to explain my code
-```
-
-### Prompt 28
-
-```text
-i was talking about the geometry one
-```
-
-### Prompt 29
-
-```text
-add some of these details into the video script im gna record now
-```
-
-### Prompt 30
-
-```text
-push it
-```
-
-### Prompt 31
-
-```text
-did the video, is it good to submit
-```
-
-### Prompt 32
-
-```text
-i will do the my own code myself for the rest do it like an example and commit it so i can change and change all the your-username stuff as it makes sense and change the missing parts of promptlog to the best of ur nature
-```
-
