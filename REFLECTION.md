@@ -5,8 +5,11 @@ My process
 I started by writing a spec before any code. SPEC.md lays out the architecture, the exact math for the twist angles, an MVP checklist, and stretch goals. I also wrote a CLAUDE.md with rules for the AI:
 
 work in small steps
+
 run the tests after every step
+
 comment the why in plain language
+
 never commit for me
 
 Before any code existed, I asked Claude to point out what was ambiguous in my spec and propose a build order. Then I fed it the build one step at a time from prompts I had written in advance: the parser, then the geometry tests before the geometry code, then classification, the 3D view, the plot, and the UI. After the MVP worked, I asked for a strict review against the spec, without fixes, so I could decide what mattered. The first UI felt bland, so I pushed for a redesign with the protein as the centrepiece. Near the end I fixed the review's biggest problems, added a welcome page, and rewrote the core dihedral() function myself.
