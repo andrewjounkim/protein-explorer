@@ -1,36 +1,92 @@
-# Prompt log — Protein Explorer
+# Prompt log: Protein Explorer
 
 CMU 15-114 *Effective Coding with AI*, Project 3 (Capstone 2)
+Live: https://andrewjounkim.github.io/protein-explorer/ · Code: https://github.com/andrewjounkim/protein-explorer
 
-> **TODO (you):** edit the two sections below. They're a starting point and aren't written in your words yet.
+<!-- DRAFT written as an example. Edit it in your own words before submitting. -->
 
 ## Tools and models
 
-| Tool | Model | Used for |
+| Tool | Model | What I used it for |
 |---|---|---|
-| Claude Code (VS Code extension, agentic) | Claude Opus 5.5 | Building the app step by step from SPEC.md, writing tests, running the build/tests, the strict self-review (REVIEW.md), debugging in headless Chrome, git commits |
-| _TODO: the tool you used to write SPEC.md and the step prompts (if any)_ | | Planning |
+| Claude Code (VS Code extension, agentic mode) | Claude Opus 5.5 | Building the app one step at a time from my SPEC.md. It wrote the modules and tests, ran `npm test` / `npm run build` after every step, checked the UI in headless Chrome with screenshots, did a strict review against the spec (REVIEW.md), set up GitHub Actions and Pages, and helped me prepare the demo video script and the oral-exam explanation. |
+| [fill in: the tool I used to plan SPEC.md and write the step prompts] | [model] | Planning: choosing the idea, writing SPEC.md, and splitting the build into the small, pre-written step prompts (#3–#13 below). |
+| VS Code | n/a | Reading and reviewing every change, and editing code myself. |
+| Headless Chrome (Playwright) driven by Claude Code | n/a | Checking clicks, hover, the tour, dark mode and phone layout without me clicking through by hand every time. |
+| GitHub Actions + GitHub Pages | n/a | Tests on every push (`ci.yml`) and automatic deploy (`deploy.yml`). |
+
+**Why this setup:** an agentic tool can run the tests and the app itself, so every step got checked, not just written. I kept control by writing the spec and the rules in CLAUDE.md first:
+- small steps
+- tests after every step
+- comments that explain *why*, in plain language
+- no commits by the AI, so I reviewed before committing
+- no secrets
 
 ## What I wrote or substantially modified myself
 
-_TODO (you): describe the part of the code you wrote or reworked yourself, and why._
+[fill in: the code you wrote or reworked yourself, which file and function, what it does, and why you did it that way. Mention the commit.]
 
-## Process summary
+Decisions that were mine, even where the AI typed the code:
+- **The idea and the spec.** I chose the project and wrote SPEC.md: the architecture, the dihedral formula, the φ/ψ definitions, the 2.0 Å bond rule, the MVP list, and the stretch goals.
+- **Test-first for the core math.** I asked for the geometry tests *before* the implementation (prompt #5), so the math is checked against helices and strands built from known angles.
+- **A strict review without fixes** (prompt #13), so I could decide what mattered. Then I chose which bugs to fix: wrong "not found" message for giant structures, fake gaps in GFP, and the sheet region over-counting.
+- **The redesign direction.** The first UI was "too bland" (prompt #17), so I asked for the protein to be the centrepiece, with hideable panels and a more detailed shape.
+- **The welcome page** (prompt #26).
 
-_TODO (you): a short timeline. Rough outline from the timestamps below:_
-1. Wrote SPEC.md (architecture, core math, MVP checklist) and CLAUDE.md (rules: small steps, test after each, no commits by the AI, plain-language comments).
-2. Asked for a review of the spec (ambiguities + build order) before any code.
-3. Fed the build in small, pre-written steps: scaffold → parser → geometry tests *first* → geometry → regions → 3D viewer → plot → UI → tour/style → CI/deploy.
-4. Asked for a strict review against the spec (REVIEW.md) *without* fixes, so I could decide what to fix.
-5. Added two stretch features (twist playground, comparison with scientists' labels).
-6. Pushed for a UI redesign (protein-centred, hideable panels, ribbon cartoon).
-7. Asked whether it was ready to submit; fixed the review's top bugs (wrong "not found" message for giant structures, fake gaps in GFP, sheet over-counting), which also uncovered a bug that hid the experts' comparison entirely.
+## Process
+
+Rough timeline (Eastern time):
+
+1. **Tue Dec 1, 6:48 PM: spec and rules.** Gave Claude Code my SPEC.md and the CLAUDE.md rules. I asked it to point out ambiguities and propose a build order *before* writing any code. Then I told it to pick the defaults that make the best demo (#2).
+2. **7:14–7:15 PM: the build plan, step by step** (#3–#15). I sent the pre-written step prompts:
+   - project scaffold
+   - PDB parser
+   - geometry tests first, then the geometry code
+   - regions
+   - 3D viewer
+   - plot
+   - main UI
+   - tour and style
+   - CI/deploy
+   - strict review
+   - two stretch features: the twist playground and the comparison with the experts
+
+   After each step it ran the tests and told me what to check by hand.
+3. **7:46–7:48 PM: first run and redesign** (#16–#17). Ran it locally. The UI felt bland, so I asked for a protein-centred layout:
+   - floating panels I can hide
+   - a ribbon cartoon instead of balls
+   - camera fly-to and a grow-in animation
+   - walking the chain
+4. **Wed Dec 2, 2:35 PM: is it good enough?** (#18–#19). Asked what was missing. Then I fixed the review's top bugs:
+   - Tightened the sheet box after measuring 15 sizes against the scientists' labels on 5 proteins. Hemoglobin went from 8% to 3% sheet, with no fake arrows.
+   - Kept selenomethionine, so GFP has 12 → 4 missing angles.
+   - Added a "real, but too big" message for giant structures.
+   - Found a bug that had hidden the experts comparison entirely.
+5. **2:45–3:13 PM: hand-in setup** (#20–#22). Pasted the assignment requirements:
+   - committed the work in logical commits
+   - created the public repo and turned on Pages
+   - added the project card to my portfolio
+   - generated this log
+6. **6:44–7:26 PM: video and exam prep** (#23–#30):
+   - Planned the video and the script.
+   - Added an animated welcome page.
+   - Got a line-by-line explanation of `geometry.js` to practise for the oral exam.
+   - Folded those details into the script, pushed, and recorded the video.
+7. **7:53 PM onward: final checks** (#31–#32). Checked the repo against the requirements. Wrote my own code change, the README, and the reflection.
+
+## Where the AI was wrong or needed correcting
+
+Specific moments, with more detail in REVIEW.md:
+- **CORS:** I had assumed the Protein Data Bank might block requests from the browser. Testing showed its responses allow any site, so a 404 really means "not found".
+- **Sheet box:** the first "sheet" region was too wide. It called stretched-out loops sheets, so hemoglobin (which has no β-sheet) showed 8% sheet and the 3D ribbon drew fake arrows.
+- **Hidden feature:** `fetchPdb` dropped the `hasExpertLabels` flag. The "agrees with the scientists" line never appeared in the browser, even though its tests passed. It was only caught when the UI was checked against the real data.
+- **Layout:** the first redesign framed big proteins behind the side panels, put the tour card on top of the panel it was explaining, and overflowed the dock on phones. All three were caught from screenshots and fixed.
 
 ---
 
 ## Prompts (verbatim, in order)
 
-Every prompt I sent in the Claude Code session, copied exactly from the session transcript. Times are Eastern. "(pasted)" means I pasted a prompt I had written in advance.
+Every prompt I sent in the Claude Code session, copied exactly from the session transcript. Times are Eastern. "(pasted)" means I pasted a prompt I had written in advance. The assignment page I pasted in #20 is shortened to a note.
 
 ### 1. Tue Dec 1, 6:48 PM (pasted)
 
@@ -340,5 +396,65 @@ do this dd the link to the Projects section of your portfolio. I can do this and
 
 ```text
 yep do this too Should I extract the prompt log and create and push the GitHub repo now? Both are quick, and pushing early protects you if something breaks before the deadline.
+```
+
+### 23. Wed Dec 2, 6:44 PM
+
+```text
+what features should i show in the video
+```
+
+### 24. Wed Dec 2, 6:47 PM
+
+```text
+make a script for me
+```
+
+### 25. Wed Dec 2, 6:50 PM
+
+```text
+can i make it a website link and get it using the github webpage or is tere smth else i need
+```
+
+### 26. Wed Dec 2, 6:50 PM
+
+```text
+can we actually make a cool homepage like an animated intro page
+```
+
+### 27. Wed Dec 2, 6:59 PM
+
+```text
+is this version in the github page? also can u do a short explanation of how to explain my code
+```
+
+### 28. Wed Dec 2, 7:24 PM
+
+```text
+i was talking about the geometry one
+```
+
+### 29. Wed Dec 2, 7:25 PM
+
+```text
+add some of these details into the video script im gna record now
+```
+
+### 30. Wed Dec 2, 7:26 PM
+
+```text
+push it
+```
+
+### 31. Wed Dec 2, 7:53 PM
+
+```text
+did the video, is it good to submit
+```
+
+### 32. Wed Dec 2, 7:56 PM
+
+```text
+i will do the my own code myself for the rest do it like an example and commit it so i can change and change all the your-username stuff as it makes sense and change the missing parts of promptlog to the best of ur nature
 ```
 
