@@ -5,7 +5,7 @@
 Type in any protein's ID and see it in 3D, right next to its **Ramachandran plot**: a map of how each amino acid in the chain is twisted. Click an amino acid in either view and it lights up in both. Everything on screen is written so a high schooler can follow it.
 
 - **Live site:** https://andrewjounkim.github.io/protein-explorer/
-- **Demo video:** [add your YouTube / Drive link]
+- **Demo video:** https://youtu.be/cLA3s6svLKU?si=9-q5Xzu9Z7H_1UiD
 - **Made for:** CMU 15-114 *Effective Coding with AI*, Project 3 (Capstone 2)
 
 ![Hemoglobin (4HHB) as a ribbon, with its Ramachandran plot and summary](docs/screenshot.png)
