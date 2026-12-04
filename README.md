@@ -1,4 +1,4 @@
-<!-- DRAFT written as an example. Rewrite it in your own words before submitting; the course requires the README to be written by you. -->
+
 
 # Protein Explorer
 
